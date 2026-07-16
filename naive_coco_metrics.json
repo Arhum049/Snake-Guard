@@ -1,0 +1,7 @@
+{
+  "snake_map50": 0.795,
+  "snake_map50_95": 0.499,
+  "coco_map50": "N/A - model forgot all COCO classes",
+  "coco_map50_95": "N/A - model forgot all COCO classes",
+  "note": "Naive fine-tune replaced all 80 COCO classes with Snake. Model cannot detect any original classes."
+}
