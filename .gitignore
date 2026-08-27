@@ -16,4 +16,12 @@ __pycache__/
 .env
 *.jpg
 *.png
+*.webp
 *.cache
+
+!test_image/
+!test_image/**
+!test_image/*.jpg
+!test_image/*.jpeg
+!test_image/*.png
+!test_image/*.webp

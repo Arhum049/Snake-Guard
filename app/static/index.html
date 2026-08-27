@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnakeGuard — Model Comparison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>SnakeGuard</h1>
+        <p>Replay-finetuned YOLOv8s vs pretrained YOLOv8s</p>
+      </div>
+    </div>
+    <div id="health" class="health" data-state="unknown">checking models…</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel source-panel">
+      <h2>Input</h2>
+      <p class="lede">Browse or drop an image, check the preview, then run the comparison. Both models always run on the same frame.</p>
+
+      <label id="dropzone" class="dropzone" for="file-input">
+        <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp" hidden />
+        <strong>Browse or drop an image</strong>
+        <span>JPG, PNG, or WebP · max 10 MB</span>
+      </label>
+
+      <div id="preview" class="preview" hidden>
+        <img id="preview-image" alt="Selected image preview" />
+        <div class="preview-meta">
+          <p id="preview-name" class="preview-name"></p>
+          <div class="preview-actions">
+            <button id="run-btn" type="button" class="btn-primary">Upload and test</button>
+            <button id="clear-btn" type="button" class="btn-ghost">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-head">
+        <h3>Example images</h3>
+        <span id="gallery-status" class="muted">Loading…</span>
+      </div>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <section id="results-panel" class="panel results-panel" hidden>
+      <div id="loading" class="loading" hidden>
+        <div class="spinner"></div>
+        <p>Running SnakeGuard and YOLOv8s…</p>
+      </div>
+
+      <div id="banner" class="banner idle" hidden>
+        <strong id="banner-title"></strong>
+        <span id="banner-copy"></span>
+      </div>
+
+      <div id="results" class="compare" hidden>
+        <article class="model-card sg">
+          <header>
+            <h2>SnakeGuard</h2>
+            <span class="tag">81 classes · COCO + Snake</span>
+          </header>
+          <img id="sg-image" alt="SnakeGuard detections" />
+          <ul id="sg-dets" class="chips"></ul>
+        </article>
+        <article class="model-card yolo">
+          <header>
+            <h2>YOLOv8s</h2>
+            <span class="tag">80 COCO classes · no snake</span>
+          </header>
+          <img id="yolo-image" alt="YOLOv8s detections" />
+          <ul id="yolo-dets" class="chips"></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

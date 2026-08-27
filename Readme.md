@@ -4,7 +4,7 @@
 
 Fine-tuned YOLOv8s to detect snakes using a replay-based continual learning strategy, preventing catastrophic forgetting of the original 80 COCO classes.
 
-> 🚧 **Status:** ML training pipeline complete. FastAPI backend, zone alert system, and React frontend are in active development.
+> Demo API and comparison UI are ready. Zone alerts, live video, and React remain on the roadmap.
 
 ---
 
@@ -43,10 +43,10 @@ Replay fixes catastrophic forgetting by mixing old training examples into every 
 - **Model:** YOLOv8s (Ultralytics)
 - **Framework:** PyTorch + CUDA 11.8
 - **Data:** Roboflow snake detection dataset + COCO 2017 val subset
-- **Backend:** FastAPI (in development)
-- **Zone Logic:** Shapely polygon intersection (in development)
-- **Frontend:** React + Vite (in development)
-- **Deployment:** Docker, Render, Vercel (planned)
+- **Backend:** FastAPI (image upload + example inference)
+- **Frontend:** Static comparison UI served by FastAPI
+- **Zone Logic:** Shapely polygon intersection (planned)
+- **Deployment:** Docker Compose
 
 ---
 
@@ -66,6 +66,12 @@ COCO val2017 images available at [cocodataset.org](https://cocodataset.org).
 
 ```
 Snake-Guard/
+├── app/
+│   ├── main.py                           # FastAPI routes
+│   ├── inference.py                      # SnakeGuard + YOLOv8s inference
+│   └── static/                           # Comparison UI
+├── models/                               # Place best.pt here (or auto-download)
+├── test_image/                           # Example images for the UI
 ├── Data/
 │   └── data.yaml                         # Snake dataset config
 ├── coco_replay/
@@ -74,6 +80,9 @@ Snake-Guard/
 │       └── coco_classes.txt              # 80 COCO class names
 ├── combined_dataset/
 │   └── data.yaml                         # 81-class combined config
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
 ├── baseline_eval.py                      # Evaluate pretrained model before fine-tuning
 ├── prepare_coco_replay.py                # Convert COCO annotations to YOLOv8 format
 ├── prepare_combined_dataset.py           # Merge snake + COCO into one training set
@@ -102,7 +111,7 @@ venv_snake\Scripts\activate  # Windows
 # source venv_snake/bin/activate  # Linux/Mac
 
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
-pip install ultralytics numpy opencv-python shapely fastapi uvicorn
+pip install -r requirements.txt
 ```
 
 **Reproduce the experiment:**
@@ -132,11 +141,51 @@ python eval_replay_coco.py
 
 ---
 
+## Demo API & UI
+
+Compare **SnakeGuard** (81 classes: COCO + Snake) with pretrained **YOLOv8s** (80 COCO classes, no snake) on the same image.
+
+Both models always run. If SnakeGuard finds a snake, the UI highlights that YOLOv8s cannot box it. If not, both annotated images are still shown so you can compare COCO-class detections.
+
+**Weights:** copy `best.pt` into `models/best.pt`, or leave it empty and the app downloads [`best_fixed.pt`](https://huggingface.co/Arhum049/snakeguard-yolov8s) on first start. Pretrained `yolov8s.pt` is downloaded by Ultralytics.
+
+**Example images:** drop files into `test_image/` (`.jpg`, `.png`, `.webp`). They appear in the UI gallery.
+
+**Local:**
+
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). CUDA is used automatically if PyTorch sees a GPU; set `DEVICE=cpu` to force CPU.
+
+**Docker:**
+
+```bash
+docker compose up --build
+```
+
+Then open [http://localhost:8000](http://localhost:8000). Compose mounts `./models` and `./test_image`, and runs on CPU. First start needs network to pull weights if `models/best.pt` is missing.
+
+**API:**
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/` | Comparison UI |
+| `GET` | `/api/health` | Device and model status |
+| `GET` | `/api/examples` | List `test_image/` files |
+| `GET` | `/api/examples/{name}` | Serve an example original |
+| `POST` | `/api/infer` | Multipart image upload |
+| `POST` | `/api/infer/example` | `{ "filename": "..." }` from `test_image/` |
+
+---
+
 ## Model Weights
 
 Download the trained replay model: **[HuggingFace — Arhum049/snakeguard-yolov8s](https://huggingface.co/Arhum049/snakeguard-yolov8s)**
 
-Place weights at `runs/detect/replay_finetune/weights/best_fixed.pt` to use with `test_inference.py`.
+Place weights at `models/best.pt` (preferred for the demo API) or `runs/detect/replay_finetune/weights/best.pt` for `test_inference.py`. If neither is present, the API downloads `best_fixed.pt` from HuggingFace into `models/best.pt`.
 
 ---
 
@@ -157,14 +206,14 @@ Place weights at `runs/detect/replay_finetune/weights/best_fixed.pt` to use with
 - [x] Naive fine-tune (catastrophic forgetting demonstration)
 - [x] Replay fine-tune (continual learning solution)
 - [x] mAP comparison across all three runs
-- [ ] FastAPI backend — image/video inference endpoints
+- [x] FastAPI backend — image inference + SnakeGuard vs YOLOv8s comparison
 - [ ] WebSocket streaming endpoint
 - [ ] Zone-based alert system using Shapely polygon intersection
-- [ ] React frontend — upload view, live stream view, zone config view
-- [ ] Docker deployment on Render + Vercel
+- [ ] React frontend — live stream view, zone config view
+- [x] Docker Compose for the comparison demo
 
 ---
 
 ## License
 
-Dataset: CC BY 4.0 (Roboflow). Model weights: MIT.
+Dataset: CC BY 4.0 (Roboflow). Model weights: MIT.  
