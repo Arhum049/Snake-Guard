@@ -25,3 +25,5 @@ __pycache__/
 !test_image/*.jpeg
 !test_image/*.png
 !test_image/*.webp
+
+interview_question.md
