@@ -86,7 +86,16 @@ def _normalized_names(model: YOLO) -> dict:
 
 
 def _apply_display_names(model: YOLO) -> None:
-    model.names = _normalized_names(model)
+    # YOLO.names is a read-only property in Ultralytics >=8.3; write the
+    # cleaned labels onto the inner DetectionModel (and predictor if present).
+    names = _normalized_names(model)
+    inner = getattr(model, "model", None)
+    if inner is not None:
+        inner.names = names
+    predictor = getattr(model, "predictor", None)
+    pred_model = getattr(predictor, "model", None) if predictor is not None else None
+    if pred_model is not None:
+        pred_model.names = names
 
 
 def _is_snake_label(label: str) -> bool:
@@ -125,10 +134,10 @@ def _extract_detections(result, model: YOLO) -> list[dict]:
     if boxes is None or len(boxes) == 0:
         return detections
 
-    names = model.names
+    names = _normalized_names(model)
     for box in boxes:
         cls_id = int(box.cls[0])
-        label = names[cls_id] if isinstance(names, dict) else names[cls_id]
+        label = names.get(cls_id, str(cls_id)) if isinstance(names, dict) else names[cls_id]
         xyxy = [round(float(v), 1) for v in box.xyxy[0].tolist()]
         detections.append(
             {
